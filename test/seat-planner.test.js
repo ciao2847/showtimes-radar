@@ -40,3 +40,23 @@ test('does not join seats across a physical aisle', () => {
   const seats = row('A', 4).map(s => ({ ...s, x: s.x + (s.number > 2 ? 80 : 0) }));
   assert.equal(chooseSeats(seats, 3).length, 0);
 });
+
+test('independent devices can choose disjoint contiguous groups from the same snapshot', () => {
+  const seats = row('A', 8);
+  const first = chooseSeats(seats, 2, new Set(), () => 0);
+  const second = chooseSeats(seats, 2, new Set(), () => 0.999999);
+  assert.equal(first.length, 2);
+  assert.equal(second.length, 2);
+  assert.ok(second.every(seat => !first.includes(seat)));
+  for (const group of [first, second]) {
+    assert.equal(group[1].number, group[0].number + 1);
+    assert.equal(createsNewSingleSeat(seats, group), false);
+  }
+});
+
+test('random selection respects exclusions and handles a single eligible group', () => {
+  const seats = row('A', 4);
+  const excluded = new Set(['A:1|A:2']);
+  assert.deepEqual(chooseSeats(seats, 2, excluded, () => 0).map(s => s.number), [3, 4]);
+  assert.deepEqual(chooseSeats(row('A', 2), 2, new Set(), () => 0.999999).map(s => s.number), [1, 2]);
+});

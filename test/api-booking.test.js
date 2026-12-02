@@ -22,7 +22,7 @@ function fixture({ blocked = [], failLock = false, failPrice = false, expired = 
       checkPrice: async () => { calls.push('price'); if (failPrice) throw new Error('連線逾時'); return { finalPrice: 1500 }; }
     }
   };
-  return { client, storage, values, calls, options: { storage, now: () => Date.parse('2026-10-29T11:30:00Z') } };
+  return { client, storage, values, calls, options: { storage, random: () => 0, now: () => Date.parse('2026-10-29T11:30:00Z') } };
 }
 test('books directly through APIs and persists cart for official confirmation page', async () => {
   const f = fixture();

@@ -72,6 +72,9 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" beta-installers/* --verify-tag --prerelease \
             --title "Showtimes Radar $GITHUB_REF_NAME" --notes-file - <<'NOTES'
+          此版改為隨機挑選符合影城規則的座位，優先連號，降低多裝置同時選到相同座位的機率；沒有跨裝置同步，仍可能撞位。
+          更新後請替換 Chrome 擴充功能資料夾、重新載入擴充功能，並重新整理秀泰分頁。
+
           這是 macOS 測試版，採用臨時簽章，尚未經 Apple 公證。
 
           1. Apple Silicon（M 系列）下載 `arm64` DMG，Intel 下載 `x64` DMG。

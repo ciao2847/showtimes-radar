@@ -46,16 +46,19 @@
   }
 
   const key = (seat) => `${seat.row}:${seat.number}`;
-  function chooseSeats(allSeats, quantity, excluded = new Set()) {
+  function chooseSeats(allSeats, quantity, excluded = new Set(), random = Math.random) {
     const permitted = (group) => !excluded.has(group.map(key).sort().join("|"));
-    const contiguous = chooseGroups(allSeats, quantity).find(permitted);
-    if (contiguous) return contiguous;
+    // Independent devices must not always target the first identical group.
+    const contiguous = chooseGroups(allSeats, quantity).filter(permitted);
+    if (contiguous.length) return contiguous[Math.floor(random() * contiguous.length)];
     // Combine entire empty runs or leave at least two empty seats in each run.
     // This keeps the cinema's single-empty-seat restriction for scattered seats too.
     const available = allSeats.filter((seat) => seat && !seat.disabled);
-    const ranked = chooseGroups(allSeats, 1).flat();
-    const priority = new Map(ranked.map((seat, index) => [key(seat), index]));
-    available.sort((a, b) => (priority.get(key(a)) ?? 10000) - (priority.get(key(b)) ?? 10000));
+    // Vary scattered-seat search too, while retaining the single-seat rule.
+    for (let i = available.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [available[i], available[j]] = [available[j], available[i]];
+    }
     let visited = 0, result = [];
     function search(index, group) {
       if (++visited > 50000) return false;
@@ -69,7 +72,8 @@
       return false;
     }
     search(0, []);
-    return result;
+    // Keep display and cart order stable after the randomized search.
+    return result.sort((a, b) => allSeats.indexOf(a) - allSeats.indexOf(b));
   }
   globalThis.ShowtimesSeatPlanner = { chooseSeats, createsNewSingleSeat };
 })();

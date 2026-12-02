@@ -66,7 +66,7 @@
     return map;
   }
 
-  async function reserve(client, config, { storage = sessionStorage, now = Date.now, onProgress = () => {} } = {}) {
+  async function reserve(client, config, { storage = sessionStorage, now = Date.now, random = Math.random, onProgress = () => {} } = {}) {
     const quantity = Number(config.quantity), eventId = Number(config.eventId);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 6 || !Number.isSafeInteger(eventId) || eventId < 1) throw new Error("場次或張數不正確");
     onProgress({ step: "connect", message: "檢查秀泰登入狀態與未完成訂票" });
@@ -118,7 +118,7 @@
     onProgress({ step: "seats", message: `已取得最新座位圖，正在挑選座位（準備耗時 ${((performance.now() - started) / 1000).toFixed(2)} 秒）` });
     // Use API row/column indices for adjacency; retain the original API seat fields.
     const seats = map.seats.map(seat => ({ ...seat, row: `${seat.a}:${seat.ri}`, number: seat.ci, disabled: seat.s !== 0 && seat.s !== 7 }));
-    const group = globalThis.ShowtimesSeatPlanner.chooseSeats(seats, quantity);
+    const group = globalThis.ShowtimesSeatPlanner.chooseSeats(seats, quantity, new Set(), random);
     if (group.length !== quantity) throw new Error(`目前沒有符合影城選位規則的 ${quantity} 個空位，請繼續監看`);
     cart.seats = group.map(({ cc, a, r, c, ri, ci, displayLabel }) => ({ cc, a, r, c, ri, ci, displayLabel }));
     // Keep a guard even when create times out before returning a session ID.
